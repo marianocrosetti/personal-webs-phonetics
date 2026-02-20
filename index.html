@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phonetics</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f5f5f5;
+      padding: 24px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 { margin-bottom: 20px; color: #333; }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #4a90d9;
+    }
+
+    #editor {
+      height: 180px;
+      font-size: 20px;
+    }
+
+    #config {
+      height: 80px;
+    }
+
+    .section { margin-bottom: 20px; }
+
+    #keyboards:empty::before {
+      content: "Keyboard groups will appear here based on the configuration below.";
+      color: #888;
+      font-style: italic;
+      display: block;
+      padding: 16px;
+      background: #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .key-group { margin-bottom: 10px; }
+
+    .key-group-label {
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .key-group-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px;
+      background: #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .key-group-buttons button {
+      padding: 10px 16px;
+      font-size: 18px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      transition: background 0.1s;
+      min-width: 44px;
+    }
+
+    .key-group-buttons button:hover { background: #d0e4ff; }
+    .key-group-buttons button:active { background: #a0c4ff; }
+  </style>
+</head>
+<body>
+  <h1>Phonetics</h1>
+
+  <div class="section">
+    <label for="editor">Text Editor</label>
+    <textarea id="editor" placeholder="Click keyboard buttons to type here, or type directly..."></textarea>
+  </div>
+
+  <div class="section" id="keyboards"></div>
+
+  <div class="section">
+    <label for="config">Keyboard Configuration (one line per group: Name,key1,key2,...)</label>
+    <textarea id="config" placeholder="Vowels,a,e,i,o,u&#10;Consonants,b,c,d,f,g&#10;Phonetics,θ,ð,ŋ,ʃ,ʒ"></textarea>
+  </div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const config = document.getElementById('config');
+    const keyboards = document.getElementById('keyboards');
+
+    function buildKeyboard() {
+      keyboards.innerHTML = '';
+      const value = config.value.trim();
+      if (!value) return;
+
+      const lines = value.split('\n');
+      for (const line of lines) {
+        const parts = line.split(',').map(s => s.trim()).filter(Boolean);
+        if (parts.length < 2) continue;
+
+        const groupName = parts[0];
+        const keys = parts.slice(1);
+
+        const group = document.createElement('div');
+        group.className = 'key-group';
+
+        const label = document.createElement('span');
+        label.className = 'key-group-label';
+        label.textContent = groupName;
+        group.appendChild(label);
+
+        const buttonsDiv = document.createElement('div');
+        buttonsDiv.className = 'key-group-buttons';
+
+        for (const key of keys) {
+          if (!key) continue;
+          const btn = document.createElement('button');
+          btn.textContent = key;
+          btn.type = 'button';
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.setRangeText(key, start, end, 'end');
+            editor.focus();
+          });
+          buttonsDiv.appendChild(btn);
+        }
+
+        group.appendChild(buttonsDiv);
+        keyboards.appendChild(group);
+      }
+    }
+
+    config.addEventListener('input', buildKeyboard);
+  </script>
+</body>
+</html>
